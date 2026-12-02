@@ -59,7 +59,7 @@ The second `vendor:publish` puts the skill for Claude Code into `.claude/skills/
 All settings live in `config/validus-shopify.php` / your `.env`. If a Shopify package (like `statamic-rad-pack/shopify`) is already installed, the `SHOPIFY_*` variables it already uses are picked up automatically - only the `VALIDUS_*` variables are required beyond that:
 
 ```env
-VALIDUS_API_URL=https://registri.wine/ecommerce_bridge
+VALIDUS_API_URL=https://registri.wine/ebridge
 VALIDUS_API_KEY=
 
 # Only needed if no other Shopify package already sets these:

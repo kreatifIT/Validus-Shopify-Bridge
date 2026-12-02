@@ -49,7 +49,7 @@ class ProductSyncServiceTest extends TestCase
     protected function service(ProductWriter $writer): ProductSyncService
     {
         return new ProductSyncService(
-            validus: new ValidusClient('https://validus.test/ecommerce_bridge', 'test-api-key'),
+            validus: new ValidusClient('https://validus.test/ebridge', 'test-api-key'),
             shopify: $writer,
             grouping: new ProductCodeGroupingStrategy,
             locationId: 'gid://shopify/Location/1',
@@ -618,7 +618,7 @@ class ProductSyncServiceTest extends TestCase
         $writer->shouldNotReceive('setProductStatus');
 
         $service = new ProductSyncService(
-            validus: new ValidusClient('https://validus.test/ecommerce_bridge', 'test-api-key'),
+            validus: new ValidusClient('https://validus.test/ebridge', 'test-api-key'),
             shopify: $writer,
             grouping: new ProductCodeGroupingStrategy,
             locationId: null,

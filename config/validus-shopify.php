@@ -49,7 +49,7 @@ return [
     |--------------------------------------------------------------------------
     */
     'validus' => [
-        'base_url' => env('VALIDUS_API_URL', 'https://registri.wine/ecommerce_bridge'),
+        'base_url' => env('VALIDUS_API_URL', 'https://registri.wine/ebridge'),
         'api_key' => env('VALIDUS_API_KEY'),
         'timeout' => env('VALIDUS_API_TIMEOUT', 30),
     ],

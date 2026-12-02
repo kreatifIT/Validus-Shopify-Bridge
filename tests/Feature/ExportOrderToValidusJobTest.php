@@ -40,7 +40,7 @@ class ExportOrderToValidusJobTest extends TestCase
             app(\Kreatif\ValidusShopifyBridge\Clients\ValidusClient::class),
         );
 
-        Http::assertSent(fn ($request) => $request->url() === 'https://validus.test/ecommerce_bridge/orders'
+        Http::assertSent(fn ($request) => $request->url() === 'https://validus.test/ebridge/orders'
             && $request['orderId'] === '5551234');
 
         $this->assertTrue(ExportedOrder::alreadyExported('5551234'));
@@ -103,7 +103,7 @@ class ExportOrderToValidusJobTest extends TestCase
 
         app()->call([new ExportOrderToValidusJob($order), 'handle']);
 
-        Http::assertSent(fn ($request) => $request->url() === 'https://validus.test/ecommerce_bridge/orders'
+        Http::assertSent(fn ($request) => $request->url() === 'https://validus.test/ebridge/orders'
             && $request['customer']['fiscalId'] === 'RSSMRA80A01H501U');
         $this->assertTrue(ExportedOrder::alreadyExported('5551234'));
     }

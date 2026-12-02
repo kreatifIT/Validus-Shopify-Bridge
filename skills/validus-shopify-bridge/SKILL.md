@@ -42,7 +42,7 @@ Two distinct Validus products (different `id`) collide on the same computed vint
 
 ### `Validus API request to [/products] failed with status 404` (or similar Validus-side error)
 
-Check the response body first - Validus returns descriptive JSON (e.g. `"Listino ecommerce attivo non trovato"` = no active e-commerce price list configured for this API key on Validus' side). This class of error is almost always Validus-side account/config, not this package - confirm the price list is active for the given `VALIDUS_API_KEY` before assuming a code issue. Also double check `validus-shopify.validus.base_url` - it's `https://registri.wine/ebridge`, easy to typo as `/ecommerce_bridge` (which looks more "obviously right" but isn't the actual endpoint).
+Check the response body first - Validus returns descriptive JSON (e.g. `"Listino ecommerce attivo non trovato"` = no active e-commerce price list configured for this API key on Validus' side). This class of error is almost always Validus-side account/config, not this package - confirm the price list is active for the given `VALIDUS_API_KEY` before assuming a code issue. Also double check `validus-shopify.validus.base_url` - it's `https://registri.wine/ebridge`, not `/ecommerce_bridge` (which looks more "obviously right" but isn't the actual endpoint, and was the package's default before 1.17.1 - an app that published its config or copied `VALIDUS_API_URL` from an older README may still have it).
 
 ### Webhook signature always fails (403 on `/webhook/order`)
 

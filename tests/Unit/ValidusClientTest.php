@@ -12,7 +12,7 @@ class ValidusClientTest extends TestCase
 {
     protected function client(): ValidusClient
     {
-        return new ValidusClient('https://validus.test/ecommerce_bridge', 'test-api-key');
+        return new ValidusClient('https://validus.test/ebridge', 'test-api-key');
     }
 
     public function test_get_products_returns_the_products_array(): void
@@ -28,7 +28,7 @@ class ValidusClientTest extends TestCase
 
         $this->assertCount(2, $products);
         Http::assertSent(fn ($request) => $request->hasHeader('X-API-KEY', 'test-api-key')
-            && $request->url() === 'https://validus.test/ecommerce_bridge/products');
+            && $request->url() === 'https://validus.test/ebridge/products');
     }
 
     public function test_get_products_throws_on_a_non_2xx_response(): void
@@ -55,7 +55,7 @@ class ValidusClientTest extends TestCase
 
         $this->client()->createOrder(['orderId' => '123']);
 
-        Http::assertSent(fn ($request) => $request->url() === 'https://validus.test/ecommerce_bridge/orders'
+        Http::assertSent(fn ($request) => $request->url() === 'https://validus.test/ebridge/orders'
             && $request['orderId'] === '123');
     }
 

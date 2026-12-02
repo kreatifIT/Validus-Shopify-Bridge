@@ -25,7 +25,7 @@ abstract class TestCase extends Orchestra
     protected function defineEnvironment($app): void
     {
         $app['config']->set('database.default', 'testing');
-        $app['config']->set('validus-shopify.validus.base_url', 'https://validus.test/ecommerce_bridge');
+        $app['config']->set('validus-shopify.validus.base_url', 'https://validus.test/ebridge');
         $app['config']->set('validus-shopify.validus.api_key', 'test-api-key');
         $app['config']->set('validus-shopify.shopify.store_url', 'test-shop.myshopify.com');
         $app['config']->set('validus-shopify.shopify.admin_token', 'test-admin-token');
