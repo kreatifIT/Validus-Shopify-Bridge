@@ -91,6 +91,13 @@ class ValidusShopifyServiceProvider extends ServiceProvider
             __DIR__.'/../config/validus-shopify.php' => config_path('validus-shopify.php'),
         ], 'validus-shopify-config');
 
+        // Claude Code doesn't scan composer packages for skills, so each
+        // consuming app gets its own copy - re-publish with --force after a
+        // package update to keep it current.
+        $this->publishes([
+            __DIR__.'/../skills/validus-shopify-bridge/SKILL.md' => base_path('.claude/skills/validus-shopify-bridge/SKILL.md'),
+        ], 'validus-shopify-skill');
+
         $this->loadMigrationsFrom(__DIR__.'/../database/migrations');
         $this->loadRoutesFrom(__DIR__.'/../routes/webhooks.php');
 

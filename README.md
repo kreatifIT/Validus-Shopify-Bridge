@@ -10,13 +10,49 @@ Framework-agnostic within the Laravel ecosystem: no dependency on Statamic or an
 - **Order export**: listens for a Shopify `orders/paid` webhook, converts the order into the JSON shape Validus expects, and reports it - once, even if Shopify redelivers the webhook.
 - **Payouts** (`PayoutReader`): reads Shopify Payments payouts with the charges, refunds and fees they're made of, for a consuming app to report (it sends nothing itself).
 
+## Onboarding a new client
+
+Every client gets its own install of this package in its own app (own `.env`, own `validus_shopify_product_map`, own webhook) - nothing is shared between clients. Work through this list once per client; each step links to the section with the details.
+
+**Clarify with the client and Validus first**
+
+- [ ] A Validus API key for this client, with an active e-commerce price list on Validus' side (otherwise Validus answers `Listino ecommerce attivo non trovato`). Confirm the API base URL along with it.
+- [ ] The client's product code layout - which digits are the product, which the vintage. Set `grouping` to match, or bind an own `VariantGroupingStrategy` if it doesn't fit ([Product code format](#product-code-format)). Run the collision snippet from [Troubleshooting](#the-variant-x--y-already-exists-please-change-at-least-one-option-value) against their catalog before the first sync.
+- [ ] Every payment gateway the shop uses and the Validus payment code for it ([Payment codes](#payment-codes)) - an unmapped gateway fails the order export.
+
+**In Shopify Admin**
+
+- [ ] A custom app with the scopes `read_products`, `write_products`, `read_inventory`, `write_inventory` and `read_orders`; add `read_shopify_payments_accounts` and `read_shopify_payments_payouts` if the app uses `PayoutReader`. Reinstall the app after changing scopes.
+- [ ] Whether the shop's prices include tax (`taxesIncluded`) - sets `VALIDUS_SHOPIFY_PRICES_INCLUDE_TAX` ([Prices](#prices)).
+- [ ] The location stock is written to - `VALIDUS_SHOPIFY_LOCATION_ID` ([Configuration](#configuration)).
+- [ ] If the shop already has products: the exact option names they use for vintage and format - `shopify.option_names` (case-sensitive).
+- [ ] For Italian private customers: Shopify's codice fiscale field switched on at checkout ([Codice fiscale](#codice-fiscale)), or Validus rejects those orders.
+
+**In the client's app**
+
+- [ ] [Installation](#installation), including the skill for Claude Code.
+- [ ] Secrets in the app's `.env`: `VALIDUS_API_KEY`, the Admin API token, and the app's **Client secret** as webhook secret (not the `shpat_...` token).
+- [ ] A real queue with a worker, or knowingly `sync` ([If an order export fails](#if-an-order-export-fails)).
+- [ ] Listeners on `OrderExportFailed` and `ProductSyncGroupFailed` if someone should be alerted - the package notifies nobody itself.
+- [ ] Whether the webhook/request payloads (personal data) may sit on disk - otherwise set the `*_log_disk` to `null` ([Seeing exactly what was sent](#seeing-exactly-what-was-sent)).
+
+**First sync and go-live**
+
+- [ ] Shop with existing products: `validus-shopify:diff`, then `validus-shopify:link-existing --dry-run` and `validus-shopify:link-existing` ([Adopting a Shopify catalog](#adopting-a-shopify-catalog-that-already-has-products-in-it)) - otherwise the first sync creates duplicates.
+- [ ] `validus-shopify:sync-products --dry-run`, check the table with the client, then the real sync and the schedule ([Running the product sync](#running-the-product-sync)).
+- [ ] Register the `orders/paid` webhook - once, not both as app subscription and under *Notifications* ([Webhook setup](#webhook-setup)).
+- [ ] One test order end to end: compare `validus-order-requests/<orderId>.json` with what arrived in Validus.
+
 ## Installation
 
 ```bash
 composer require kreatif/validus-shopify-bridge
 php artisan vendor:publish --tag=validus-shopify-config
+php artisan vendor:publish --tag=validus-shopify-skill
 php artisan migrate
 ```
+
+The second `vendor:publish` puts the skill for Claude Code into `.claude/skills/validus-shopify-bridge/SKILL.md` (see [Using with Claude Code](#using-with-claude-code)).
 
 ## Configuration
 
@@ -287,7 +323,13 @@ Validus refuses an Italian private customer without a codice fiscale (`400 … "
 
 ## Using with Claude Code
 
-`skills/validus-shopify-bridge/SKILL.md` covers the failure modes in this README that are easy to misdiagnose as a code bug (missing Shopify API scopes, an option-name mismatch, a Validus-side config error, colliding product codes, ...). If you use Claude Code on a project that installs this package, copy that file to `.claude/skills/validus-shopify-bridge/SKILL.md` in the project so Claude picks it up automatically - composer packages aren't scanned for skills on their own.
+`skills/validus-shopify-bridge/SKILL.md` covers the failure modes in this README that are easy to misdiagnose as a code bug (missing Shopify API scopes, an option-name mismatch, a Validus-side config error, colliding product codes, ...). Composer packages aren't scanned for skills on their own, so publish it into the consuming app, where Claude Code picks it up automatically:
+
+```bash
+php artisan vendor:publish --tag=validus-shopify-skill
+```
+
+After a package update, publish it again with `--force` so the app's copy matches the installed version - commit the published file with the app.
 
 ## Testing
 

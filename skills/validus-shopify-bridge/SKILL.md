@@ -14,6 +14,12 @@ Full docs live in the package's own `README.md` (`vendor/kreatif/validus-shopify
 
 `validus-shopify:sync-products` fetches the flat Validus catalog (one row per vintage/format), groups it into Shopify products via a `VariantGroupingStrategy` (default: `ProductCodeGroupingStrategy`, first N digits of `code.code` = product, last N digits = vintage year), and upserts each group into Shopify via the `productSet` GraphQL mutation - matching an existing Shopify product through its own `validus_shopify_product_map` table, never by asking Shopify directly. A separate webhook (`POST /webhook/order`, HMAC-verified) reports paid orders back to Validus via `ExportOrderToValidusJob`. `PayoutReader::payoutsIssuedBetween()` reads Shopify Payments payouts with their balance transactions for the app to report (needs the `read_shopify_payments_accounts` and `read_shopify_payments_payouts` scopes).
 
+## Onboarding a new client store
+
+Work through the checklist in the README section "Onboarding a new client" step by step - it covers what to clarify with the client and Validus (API key, product code layout, payment gateways), Shopify Admin (scopes, tax setting, location, option names, codice fiscale field), the app (secrets, queue, alert listeners) and the first sync. Report which items are still open rather than guessing a value: the product code layout and the payment codes come from the client or Validus, not from another client's config. Secrets go into the app's `.env` by a person, never by you.
+
+This file is a published copy (`php artisan vendor:publish --tag=validus-shopify-skill`); after a package update, re-publish it with `--force`.
+
 ## Before ever running a real (non-dry-run) sync on a store
 
 1. **Check for a pre-existing catalog.** If the Shopify store already had products in it before this package was installed, `sync-products` doesn't know that - it only ever consults its own map table. Run `validus-shopify:diff` first; anything in the "FOUND IN SHOPIFY BUT NOT LINKED" section would otherwise become a **duplicate** product. Fix with `validus-shopify:link-existing` (matches by SKU, writes only to the map table, never touches Shopify).
